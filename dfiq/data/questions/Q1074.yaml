@@ -35,7 +35,9 @@ approaches:
 
     On Windows systems, log clearance events for Security event log will be logged
     with event ID 1102. The logs contain the actor account name, domain name, logon
-    id fields.
+    id fields. Clearance of other event logs (System, Application and others) is
+    logged in the System event log with event ID 104. Both events are written by
+    the Microsoft-Windows-Eventlog provider.
   tags:
   - Windows
   - Event Logs
@@ -46,9 +48,9 @@ approaches:
   notes:
     covered:
     - Security event log clearance events on Windows systems.
+    - Clearance of other event logs (System, Application and others), logged as System event 104.
     not_covered:
     - If the log is deleted or otherwise altered, this event may not be logged.
-    - Only applies to Windows Security audit logs.
   steps:
   - name: Collect ForensicArtifact data
     description: Windows Event Log files
@@ -64,7 +66,12 @@ approaches:
     description:
     stage: analysis
     type: opensearch-query
-    value: data_type:"windows:evtx:record" event_identifier:1102 source_name:"Microsoft-Windows-Security-Auditing"
+    value: data_type:"windows:evtx:record" event_identifier:1102 source_name:"Microsoft-Windows-Eventlog"
+  - name: Filter the results to events containing clearance of other event logs.
+    description:
+    stage: analysis
+    type: opensearch-query
+    value: data_type:"windows:evtx:record" event_identifier:104 source_name:"Microsoft-Windows-Eventlog"
 - name: Search CrowdStrike logs for indicator removal on host
   description: |-
     CrowdStrike has built-in detections for "indicator removal on host" events.
